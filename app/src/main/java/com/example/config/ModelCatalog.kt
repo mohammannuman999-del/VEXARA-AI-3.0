@@ -21,6 +21,12 @@ object ModelCatalog {
 
     val curatedModels: List<GeminiModelOption> = listOf(
         GeminiModelOption(
+            id = "gemini-3.5-flash-lite",
+            displayName = "Gemini 3.5 Flash-Lite",
+            description = "Recommended fast model for Bengali and English",
+            isDefaultFallback = true,
+        ),
+        GeminiModelOption(
             id = "gemini-2.5-flash",
             displayName = "Gemini 2.5 Flash",
             description = "Balanced speed, vision & intelligence for Bengali & English",
@@ -46,10 +52,11 @@ object ModelCatalog {
     )
 
     val preferredFallbackOrder: List<String> = listOf(
-        "gemini-2.5-flash",
-        "gemini-2.5-flash-lite",
-        "gemini-3-flash-preview",
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash",
+        "gemini-3.1-flash-lite",
         "gemini-2.5-pro",
+        "gemini-2.5-flash",
         "gemini-2.0-flash",
         "gemini-2.0-flash-lite",
     )

@@ -45,7 +45,9 @@ class SettingsRepository(
             }.getOrDefault(SoulPersona.STRATEGIST)
 
             VexaraSettings(
-                selectedModelId = prefs[KEY_SELECTED_MODEL] ?: DEFAULT_MODEL_ID,
+                selectedModelId = (prefs[KEY_SELECTED_MODEL] ?: DEFAULT_MODEL_ID).let {
+                    if (it in RETIRED_MODELS) DEFAULT_MODEL_ID else it
+                },
                 voiceLanguageMode = langMode,
                 speechRate = (prefs[KEY_SPEECH_RATE] ?: 1.0f).coerceIn(0.6f, 1.6f),
                 speechPitch = (prefs[KEY_SPEECH_PITCH] ?: 1.0f).coerceIn(0.7f, 1.4f),
@@ -105,7 +107,12 @@ class SettingsRepository(
     }
 
     companion object {
-        const val DEFAULT_MODEL_ID = "gemini-2.5-flash"
+        const val DEFAULT_MODEL_ID = "gemini-3.5-flash-lite"
+        private val RETIRED_MODELS = setOf(
+            "gemini-2.5-flash",
+            "gemini-2.5-pro",
+            "gemini-2.5-flash-lite",
+        )
 
         private val KEY_SELECTED_MODEL = stringPreferencesKey("selected_model_id")
         private val KEY_VOICE_LANGUAGE = stringPreferencesKey("voice_language_mode")
