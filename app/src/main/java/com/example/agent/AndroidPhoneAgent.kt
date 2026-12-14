@@ -242,7 +242,7 @@ class AndroidPhoneAgent(
         val normalized = when {
             trimmed.startsWith("https://", ignoreCase = true) -> trimmed
             trimmed.startsWith("http://", ignoreCase = true) -> trimmed
-            trimmed.contains("://") ->
+            trimmed.contains("://") || trimmed.matches(Regex("^[A-Za-z][A-Za-z0-9+.-]*:.*")) ->
                 return PhoneActionOutcome(false, "নিরাপত্তার কারণে শুধুমাত্র HTTPS/HTTP ওয়েব লিংক খোলা অনুমোদিত।")
             trimmed.contains('.') && !trimmed.contains(' ') -> "https://$trimmed"
             else -> "https://www.google.com/search?q=${Uri.encode(trimmed)}"
