@@ -78,6 +78,8 @@ class VexaraViewModel(
     private val container: VexaraContainer,
 ) : ViewModel() {
 
+    @Volatile private var voiceSessionRequested = false
+
     private val _inputText = MutableStateFlow("")
     private val _isSending = MutableStateFlow(false)
     private val _isVerifyingModels = MutableStateFlow(false)
@@ -210,6 +212,17 @@ class VexaraViewModel(
             _events.tryEmit("VEXARA is processing your request...")
             return
         }
+        voiceSessionRequested = true
+        val settings = uiState.value.settings
+        container.voiceController.updateSettings(
+            continuousMode = true,
+            languageMode = settings.voiceLanguageMode,
+            speechRate = settings.speechRate,
+            speechPitch = settings.speechPitch,
+        )
+        viewModelScope.launch {
+            container.settingsRepository.setContinuousConversation(true)
+        }
         val permCheck = { container.phoneAgent.getPermissionStatusSnapshot().audioGranted }
         container.voiceController.startListening(
             hasAudioPermission = hasAudioPermission,
@@ -219,7 +232,33 @@ class VexaraViewModel(
         }
     }
 
+    fun onAppResumed() {
+        if (!voiceSessionRequested || _isSending.value) return
+        refreshPermissionsAndTts()
+        val settings = uiState.value.settings
+        container.voiceController.updateSettings(
+            continuousMode = true,
+            languageMode = settings.voiceLanguageMode,
+            speechRate = settings.speechRate,
+            speechPitch = settings.speechPitch,
+        )
+        val allowed = container.phoneAgent.getPermissionStatusSnapshot().audioGranted
+        if (allowed) {
+            val permCheck = { container.phoneAgent.getPermissionStatusSnapshot().audioGranted }
+            container.voiceController.startListening(
+                hasAudioPermission = true,
+                hasAudioPermissionProvider = permCheck,
+            ) { transcript ->
+                processUserTurn(transcript, fromVoice = true)
+            }
+        }
+    }
+
     fun stopAiCompletely() {
+        voiceSessionRequested = false
+        viewModelScope.launch {
+            container.settingsRepository.setContinuousConversation(false)
+        }
         container.voiceController.stopListeningManually()
         container.voiceController.stopSpeaking()
         container.voiceController.resetToIdle()
