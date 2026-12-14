@@ -2,9 +2,9 @@ name: Build VEXARA AI 3.0 APK
 
 on:
   push:
-    branches: [ main, master ]
+    branches: [ main, master, vexara-4.0-redesign ]
   pull_request:
-    branches: [ main, master ]
+    branches: [ main, master, vexara-4.0-redesign ]
   workflow_dispatch:
 
 jobs:
