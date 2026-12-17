@@ -226,7 +226,7 @@ fun VexaraTopDashboardBar(
                             shape = RoundedCornerShape(6.dp),
                         ) {
                             Text(
-                                text = "AI 3.0",
+                                text = "AI 4.0",
                                 style = MaterialTheme.typography.labelSmall,
                                 color = CyanCore,
                                 fontWeight = FontWeight.Bold,
@@ -253,6 +253,13 @@ fun VexaraTopDashboardBar(
                         text = selectedModelId,
                         style = MaterialTheme.typography.labelSmall,
                         color = TextMutedIndigo,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    Text(
+                        text = "CREATED BY NUMAN • YOUR AI, YOUR IDENTITY",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = CyanCore.copy(alpha = 0.82f),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
